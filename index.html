@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Controle de Finanças</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <!-- Tela de Login/Cadastro -->
+    <div id="authSection" class="auth-section">
+        <div class="auth-container">
+            <div class="auth-header">
+                <h1>Controle de Finanças</h1>
+                <p>Gerencie suas finanças pessoais</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button id="loginTab" class="auth-tab active">Entrar</button>
+                <button id="registerTab" class="auth-tab">Cadastrar</button>
+            </div>
+
+            <!-- Formulário de Login -->
+            <form id="loginForm" class="auth-form active">
+                <h2>Entrar na sua conta</h2>
+                <label>
+                    Email
+                    <input type="email" id="loginEmail" placeholder="seu@email.com" required />
+                </label>
+                <label>
+                    Senha
+                    <input type="password" id="loginPassword" placeholder="Sua senha" required />
+                </label>
+                <button type="submit" class="primary-button">Entrar</button>
+                <p id="loginError" class="error-message"></p>
+            </form>
+
+            <!-- Formulário de Cadastro -->
+            <form id="registerForm" class="auth-form">
+                <h2>Criar nova conta</h2>
+                <label>
+                    Nome
+                    <input type="text" id="registerName" placeholder="Seu nome completo" required />
+                </label>
+                <label>
+                    Email
+                    <input type="email" id="registerEmail" placeholder="seu@email.com" required />
+                </label>
+                <label>
+                    Senha
+                    <input type="password" id="registerPassword" placeholder="Mínimo 6 caracteres" required />
+                </label>
+                <label>
+                    Confirmar Senha
+                    <input type="password" id="registerConfirmPassword" placeholder="Digite a senha novamente" required />
+                </label>
+                <button type="submit" class="primary-button">Cadastrar</button>
+                <p id="registerError" class="error-message"></p>
+            </form>
+
+            <!-- Link para área de admin -->
+            <div class="admin-link">
+                <button id="adminBtn" class="text-button">Área Admin</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Admin -->
+    <div id="adminModal" class="modal hidden">
+        <div class="modal-content">
+            <span id="closeAdminModal" class="close">&times;</span>
+            <h2>Área Administrativa</h2>
+            <div id="adminLogin">
+                <label>
+                    Senha Admin
+                    <input type="password" id="adminPassword" placeholder="Digite a senha" />
+                </label>
+                <button id="adminLoginBtn" class="primary-button">Entrar</button>
+                <p id="adminError" class="error-message"></p>
+            </div>
+            <div id="adminPanel" class="hidden">
+                <h3>Usuários Cadastrados</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Email</th>
+                                <th>Transações</th>
+                                <th>Reservas</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminUsersList"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Principal -->
+    <div id="appSection" class="app-section hidden">
+        <div class="app-shell">
+            <header class="app-header">
+                <div class="left-section">
+                    <p class="small-title">Organize suas contas</p>
+                    <h1>Controle de Finanças</h1>
+                    <p class="subtitle">Registre entradas e saídas, veja seu saldo e acompanhe o histórico.</p>
+                </div>
+                <div class="user-info">
+                    <span id="userName"></span>
+                    <button id="switchAccountBtn" class="secondary-button">Trocar conta</button>
+                    <button id="logoutBtn" class="secondary-button">Sair</button>
+                </div>
+            </header>
+
+            <!-- Painel de resumo: mostra saldo, entradas e saídas -->
+        <section class="summary-panel">
+            <article class="summary-card balance-card">
+                <span>Saldo</span>
+                <strong id="balance">R$ 0,00</strong>
+            </article>
+            <article class="summary-card income-card">
+                <span>Entradas</span>
+                <strong id="income">R$ 0,00</strong>
+            </article>
+            <article class="summary-card expense-card">
+                <span>Saídas</span>
+                <strong id="expense">R$ 0,00</strong>
+            </article>
+        </section>
+
+            <!-- Área do cofrinho / reservas -->
+        <section class="form-panel">
+            <div class="form-header">
+                <h2>Cofrinho</h2>
+            </div>
+            <div class="savings-info">
+                <div class="savings-display">
+                    <span>Total reservado</span>
+                    <strong id="totalSavings">R$ 0,00</strong>
+                </div>
+            </div>
+            <form id="savingsForm" class="transaction-form">
+                <label>
+                    Descrição
+                    <input type="text" id="savingsDescription" placeholder="Ex: Férias, Emergência" />
+                </label>
+                <label>
+                    Valor
+                    <input type="number" id="savingsAmount" placeholder="0.00" step="0.01" />
+                </label>
+                <button type="submit" class="primary-button">Adicionar à reserva</button>
+            </form>
+            <div class="savings-list-wrapper">
+                <table class="savings-table">
+                    <thead>
+                        <tr>
+                            <th>Descrição</th>
+                            <th>Valor</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="savingsList"></tbody>
+                </table>
+            </div>
+        </section>
+            <!-- Formulário de nova transação -->        <section class="form-panel">
+            <div class="form-header">
+                <h2>Nova transação</h2>
+                <button id="clearStorage" class="secondary-button">Limpar tudo</button>
+            </div>
+
+            <form id="transactionForm" class="transaction-form">
+                <label>
+                    Descrição
+                    <input type="text" id="description" placeholder="Ex: Salário, Conta de luz" required />
+                </label>
+                <label>
+                    Valor
+                    <input type="number" id="amount" placeholder="0.00" step="0.01" required />
+                </label>
+                <label>
+                    Tipo
+                    <select id="type">
+                        <option value="income">Entrada</option>
+                        <option value="expense">Saída</option>
+                    </select>
+                </label>
+                <label>
+                    Categoria
+                    <select id="category">
+                        <option value="alimentacao">Alimentação</option>
+                        <option value="aluguel">Aluguel</option>
+                        <option value="transporte">Transporte</option>
+                        <option value="entretenimento">Entretenimento</option>
+                        <option value="saude">Saúde</option>
+                        <option value="utilidades">Utilidades</option>
+                        <option value="outros">Outros</option>
+                    </select>
+                </label>
+                <button type="submit" class="primary-button">Adicionar</button>
+            </form>
+        </section>
+
+        <section class="table-panel">
+            <!-- Tabela de transações registradas -->
+            <div class="table-header">
+                <h2>Histórico</h2>
+                <p id="transactionsCount">Nenhuma transação registrada</p>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Descrição</th>
+                            <th>Valor</th>
+                            <th>Tipo</th>
+                            <th>Categoria</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionsList"></tbody>
+                </table>
+            </div>
+        </section>
+        <section class="chart-panel">
+            <!-- Gráfico de pizza por categoria de despesas -->
+            <h2>Resumo visual - Gastos por categoria</h2>
+            <div class="chart-container">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </section>
+
+        <section class="chart-panel">
+            <h2>Resumo geral</h2>
+            <div class="chart-container">
+                <canvas id="expenseChart"></canvas>
+            </div>
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
