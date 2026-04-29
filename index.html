@@ -88,10 +88,33 @@
                                 <th>Email</th>
                                 <th>Transações</th>
                                 <th>Reservas</th>
+                                <th>Ações</th>
                             </tr>
                         </thead>
                         <tbody id="adminUsersList"></tbody>
                     </table>
+                </div>
+                <div id="adminEditPanel" class="hidden admin-edit-panel">
+                    <h3>Editar usuário</h3>
+                    <form id="adminEditForm" class="transaction-form">
+                        <label>
+                            Nome
+                            <input type="text" id="adminEditName" required />
+                        </label>
+                        <label>
+                            Email
+                            <input type="email" id="adminEditEmail" required />
+                        </label>
+                        <label>
+                            Nova senha
+                            <input type="password" id="adminEditPassword" placeholder="Deixe em branco para manter" />
+                        </label>
+                        <div class="admin-edit-actions">
+                            <button type="submit" class="primary-button">Salvar alterações</button>
+                            <button type="button" id="adminCancelEdit" class="secondary-button">Cancelar</button>
+                        </div>
+                        <p id="adminEditError" class="error-message"></p>
+                    </form>
                 </div>
             </div>
         </div>
@@ -164,45 +187,43 @@
                 </table>
             </div>
         </section>
-            <!-- Formulário de nova transação -->        <section class="form-panel">
+
+        <section class="form-panel">
             <div class="form-header">
-                <h2>Nova transação</h2>
+                <h2>Ações rápidas</h2>
                 <button id="clearStorage" class="secondary-button">Limpar tudo</button>
             </div>
+            <div class="quick-actions">
+                <form id="receiveForm" class="quick-form">
+                    <h3>Receber pagamento</h3>
+                    <label>
+                        Descrição
+                        <input type="text" id="receiveDescription" placeholder="Ex: Salário" value="Salário" required />
+                    </label>
+                    <label>
+                        Valor
+                        <input type="number" id="receiveAmount" placeholder="0.00" step="0.01" required />
+                    </label>
+                    <button type="submit" class="primary-button">Receber</button>
+                </form>
 
-            <form id="transactionForm" class="transaction-form">
-                <label>
-                    Descrição
-                    <input type="text" id="description" placeholder="Ex: Salário, Conta de luz" required />
-                </label>
-                <label>
-                    Valor
-                    <input type="number" id="amount" placeholder="0.00" step="0.01" required />
-                </label>
-                <label>
-                    Tipo
-                    <select id="type">
-                        <option value="income">Entrada</option>
-                        <option value="expense">Saída</option>
-                    </select>
-                </label>
-                <label>
-                    Categoria
-                    <select id="category">
-                        <option value="alimentacao">Alimentação</option>
-                        <option value="aluguel">Aluguel</option>
-                        <option value="transporte">Transporte</option>
-                        <option value="entretenimento">Entretenimento</option>
-                        <option value="saude">Saúde</option>
-                        <option value="utilidades">Utilidades</option>
-                        <option value="outros">Outros</option>
-                    </select>
-                </label>
-                <button type="submit" class="primary-button">Adicionar</button>
-            </form>
+                <form id="payForm" class="quick-form">
+                    <h3>Pagar conta</h3>
+                    <label>
+                        Descrição
+                        <input type="text" id="payDescription" placeholder="Ex: Conta de luz" required />
+                    </label>
+                    <label>
+                        Valor
+                        <input type="number" id="payAmount" placeholder="0.00" step="0.01" required />
+                    </label>
+                    <button type="submit" class="primary-button">Pagar</button>
+                </form>
+            </div>
         </section>
 
         <section class="table-panel">
+            <!-- Tabela de transações registradas -->
             <!-- Tabela de transações registradas -->
             <div class="table-header">
                 <h2>Histórico</h2>

@@ -20,11 +20,12 @@ const switchAccountBtn = document.getElementById('switchAccountBtn');
 
 // Elementos do app
 // Referências para itens de transação, gráficos e cofrinho.
-const form = document.getElementById('transactionForm');
-const descriptionInput = document.getElementById('description');
-const amountInput = document.getElementById('amount');
-const typeSelect = document.getElementById('type');
-const categorySelect = document.getElementById('category');
+const receiveForm = document.getElementById('receiveForm');
+const receiveDescriptionInput = document.getElementById('receiveDescription');
+const receiveAmountInput = document.getElementById('receiveAmount');
+const payForm = document.getElementById('payForm');
+const payDescriptionInput = document.getElementById('payDescription');
+const payAmountInput = document.getElementById('payAmount');
 const balanceEl = document.getElementById('balance');
 const incomeEl = document.getElementById('income');
 const expenseEl = document.getElementById('expense');
@@ -152,6 +153,7 @@ const getCategoryLabel = category => {
         saude: 'Saúde',
         utilidades: 'Utilidades',
         outros: 'Outros',
+        salario: 'Salário',
     };
     return labels[category] || category;
 };
@@ -362,13 +364,11 @@ const renderSavings = () => {
     totalSavingsEl.textContent = formatCurrency(total);
 };
 
-form.addEventListener('submit', event => {
+receiveForm.addEventListener('submit', event => {
     event.preventDefault();
 
-    const description = descriptionInput.value.trim();
-    const amount = amountInput.value;
-    const type = typeSelect.value;
-    const category = categorySelect.value;
+    const description = receiveDescriptionInput.value.trim();
+    const amount = receiveAmountInput.value;
 
     if (description === '' || amount === '' || Number(amount) === 0) {
         alert('Preencha a descrição e informe um valor diferente de zero.');
@@ -379,13 +379,34 @@ form.addEventListener('submit', event => {
         id: Date.now().toString(),
         description,
         amount: Number(amount),
-        type,
-        category,
+        type: 'income',
+        category: 'salario',
     });
 
-    form.reset();
-    typeSelect.value = 'income';
-    categorySelect.value = 'alimentacao';
+    receiveForm.reset();
+    receiveDescriptionInput.value = 'Salário';
+});
+
+payForm.addEventListener('submit', event => {
+    event.preventDefault();
+
+    const description = payDescriptionInput.value.trim();
+    const amount = payAmountInput.value;
+
+    if (description === '' || amount === '' || Number(amount) === 0) {
+        alert('Preencha a descrição e informe um valor diferente de zero.');
+        return;
+    }
+
+    addTransaction({
+        id: Date.now().toString(),
+        description,
+        amount: Number(amount),
+        type: 'expense',
+        category: 'outros',
+    });
+
+    payForm.reset();
 });
 
 transactionsList.addEventListener('click', event => {
@@ -524,6 +545,13 @@ const adminLogin = document.getElementById('adminLogin');
 const adminPanel = document.getElementById('adminPanel');
 const adminError = document.getElementById('adminError');
 const adminUsersList = document.getElementById('adminUsersList');
+const adminEditPanel = document.getElementById('adminEditPanel');
+const adminEditForm = document.getElementById('adminEditForm');
+const adminEditName = document.getElementById('adminEditName');
+const adminEditEmail = document.getElementById('adminEditEmail');
+const adminEditPassword = document.getElementById('adminEditPassword');
+const adminCancelEdit = document.getElementById('adminCancelEdit');
+const adminEditError = document.getElementById('adminEditError');
 
 // Senha do admin (pode mudar se quiser)
 const ADMIN_PASSWORD = 'admin123';
@@ -560,6 +588,8 @@ adminLoginBtn.addEventListener('click', () => {
     }
 });
 
+let currentAdminEditEmail = null;
+
 // Renderizar lista de usuários no admin
 const renderAdminUsers = () => {
     const allUsers = JSON.parse(localStorage.getItem(STORAGE_USERS)) || [];
@@ -569,9 +599,102 @@ const renderAdminUsers = () => {
             <td>${user.email}</td>
             <td>${user.transactions ? user.transactions.length : 0}</td>
             <td>${user.savings ? user.savings.length : 0}</td>
+            <td>
+                <button class="secondary-button admin-action-button" data-action="edit" data-email="${user.email}">Editar</button>
+                <button class="secondary-button admin-action-button" data-action="delete" data-email="${user.email}">Excluir</button>
+            </td>
         </tr>
-    `).join('') || '<tr><td colspan="4">Nenhum usuário cadastrado</td></tr>';
+    `).join('') || '<tr><td colspan="5">Nenhum usuário cadastrado</td></tr>';
 };
+
+const openAdminEdit = email => {
+    const allUsers = JSON.parse(localStorage.getItem(STORAGE_USERS)) || [];
+    const user = allUsers.find(u => u.email === email);
+    if (!user) return;
+
+    currentAdminEditEmail = email;
+    adminEditName.value = user.name;
+    adminEditEmail.value = user.email;
+    adminEditPassword.value = '';
+    adminEditError.textContent = '';
+    adminEditPanel.classList.remove('hidden');
+};
+
+const closeAdminEdit = () => {
+    currentAdminEditEmail = null;
+    adminEditPanel.classList.add('hidden');
+    adminEditForm.reset();
+};
+
+const saveAdminEdit = event => {
+    event.preventDefault();
+    const name = adminEditName.value.trim();
+    const email = adminEditEmail.value.trim().toLowerCase();
+    const password = adminEditPassword.value;
+
+    if (!name || !email) {
+        adminEditError.textContent = 'Nome e email são obrigatórios.';
+        return;
+    }
+
+    const allUsers = JSON.parse(localStorage.getItem(STORAGE_USERS)) || [];
+    const existingIndex = allUsers.findIndex(u => u.email === currentAdminEditEmail);
+    if (existingIndex === -1) {
+        adminEditError.textContent = 'Usuário não encontrado.';
+        return;
+    }
+
+    if (email !== currentAdminEditEmail && allUsers.some(u => u.email === email)) {
+        adminEditError.textContent = 'Email já cadastrado para outro usuário.';
+        return;
+    }
+
+    allUsers[existingIndex].name = name;
+    allUsers[existingIndex].email = email;
+    if (password) {
+        allUsers[existingIndex].password = password;
+    }
+
+    localStorage.setItem(STORAGE_USERS, JSON.stringify(allUsers));
+
+    if (currentUser && currentUser.email === currentAdminEditEmail) {
+        currentUser.email = email;
+        currentUser.name = name;
+        localStorage.setItem(STORAGE_CURRENT_USER, JSON.stringify(currentUser));
+    }
+
+    closeAdminEdit();
+    renderAdminUsers();
+};
+
+const deleteAdminUser = email => {
+    if (!confirm('Deseja realmente excluir este usuário e todos os seus dados?')) return;
+    let allUsers = JSON.parse(localStorage.getItem(STORAGE_USERS)) || [];
+    allUsers = allUsers.filter(u => u.email !== email);
+    localStorage.setItem(STORAGE_USERS, JSON.stringify(allUsers));
+
+    if (currentUser && currentUser.email === email) {
+        logout();
+    }
+
+    renderAdminUsers();
+};
+
+adminUsersList.addEventListener('click', event => {
+    const action = event.target.dataset.action;
+    const email = event.target.dataset.email;
+    if (!action || !email) return;
+
+    if (action === 'edit') {
+        openAdminEdit(email);
+    }
+    if (action === 'delete') {
+        deleteAdminUser(email);
+    }
+});
+
+adminCancelEdit.addEventListener('click', closeAdminEdit);
+adminEditForm.addEventListener('submit', saveAdminEdit);
 
 
 // Verificar autenticação ao carregar a página
