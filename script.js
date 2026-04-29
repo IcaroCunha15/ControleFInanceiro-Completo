@@ -33,7 +33,6 @@ const transactionsList = document.getElementById('transactionsList');
 const transactionsCount = document.getElementById('transactionsCount');
 const clearStorageBtn = document.getElementById('clearStorage');
 const chartCanvas = document.getElementById('expenseChart');
-const categoryChartCanvas = document.getElementById('categoryChart');
 const savingsForm = document.getElementById('savingsForm');
 const savingsDescriptionInput = document.getElementById('savingsDescription');
 const savingsAmountInput = document.getElementById('savingsAmount');
@@ -42,7 +41,6 @@ const savingsList = document.getElementById('savingsList');
 
 // Variáveis de estado
 let chart = null;
-let categoryChart = null;
 let currentUser = null;
 let transactions = [];
 let savings = [];
@@ -134,9 +132,9 @@ const updateSummary = () => {
     balanceEl.textContent = formatCurrency(balance);
 
     updateChart(incomes, expenses);
-    updateCategoryChart();
 };
 
+// Atualiza o gráfico geral de entradas x saídas
 const updateChart = (incomes, expenses) => {
     if (chart) {
         chart.data.datasets[0].data = [incomes, expenses];
@@ -158,25 +156,7 @@ const getCategoryLabel = category => {
     return labels[category] || category;
 };
 
-const updateCategoryChart = () => {
-    const categoryExpenses = {};
-    transactions
-        .filter(item => item.type === 'expense')
-        .forEach(expense => {
-            const cat = expense.category || 'outros';
-            categoryExpenses[cat] = (categoryExpenses[cat] || 0) + Number(expense.amount);
-        });
-
-    const categories = Object.keys(categoryExpenses).map(getCategoryLabel);
-    const amounts = Object.values(categoryExpenses);
-
-    if (categoryChart) {
-        categoryChart.data.labels = categories;
-        categoryChart.data.datasets[0].data = amounts;
-        categoryChart.update();
-    }
-};
-
+// Inicializa o gráfico geral de entradas e saídas
 const initChart = () => {
     const incomes = transactions
         .filter(item => item.type === 'income')
@@ -222,67 +202,6 @@ const initChart = () => {
         },
     });
 
-    initCategoryChart();
-};
-
-const initCategoryChart = () => {
-    const categoryExpenses = {};
-    transactions
-        .filter(item => item.type === 'expense')
-        .forEach(expense => {
-            const cat = expense.category || 'outros';
-            categoryExpenses[cat] = (categoryExpenses[cat] || 0) + Number(expense.amount);
-        });
-
-    const categories = Object.keys(categoryExpenses).map(getCategoryLabel);
-    const amounts = Object.values(categoryExpenses);
-
-    const colors = [
-        '#3b82f6',
-        '#8b5cf6',
-        '#ec4899',
-        '#f59e0b',
-        '#10b981',
-        '#f97316',
-        '#6366f1',
-    ];
-
-    categoryChart = new Chart(categoryChartCanvas, {
-        type: 'doughnut',
-        data: {
-            labels: categories,
-            datasets: [
-                {
-                    data: amounts,
-                    backgroundColor: colors,
-                    borderColor: '#ffffff',
-                    borderWidth: 2,
-                },
-            ],
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: true,
-            plugins: {
-                legend: {
-                    position: 'bottom',
-                    labels: {
-                        padding: 20,
-                        font: {
-                            size: 14,
-                        },
-                    },
-                },
-                tooltip: {
-                    callbacks: {
-                        label: function (context) {
-                            return formatCurrency(context.parsed);
-                        },
-                    },
-                },
-            },
-        },
-    });
 };
 
 // Renderiza a lista de transações na tabela do histórico.
